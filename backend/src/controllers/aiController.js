@@ -15,7 +15,7 @@ export const aiChat = async (req, res) => {
     if (productId) {
       const product = await Product.findById(productId).select('name description price category brand');
       if (product) {
-        productContext = `${product.name} - ${product.category} - $${product.price}. ${product.description?.slice(0, 200)}`;
+        productContext = `${product.name} - ${product.category} - $${product.price}. ${product.description ? product.description.slice(0, 200) : ''}`;
       }
     }
 

@@ -16,8 +16,10 @@ export default function ProductCard({ product }) {
     toast.success('Added to cart');
   };
 
-  const price = product.discountPrice || product.price;
-  const hasDiscount = product.discountPrice && product.discountPrice < product.price;
+  const price = Number(product.discountPrice ?? product.price);
+  const originalPrice = Number(product.price);
+  const ratings = Number(product.ratings);
+  const hasDiscount = Number.isFinite(Number(product.discountPrice)) && Number(product.discountPrice) < originalPrice;
 
   return (
     <Link to={`/products/${product._id}`} className="card" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -45,15 +47,17 @@ export default function ProductCard({ product }) {
         </h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 8 }}>
           <Star size={14} fill="var(--accent)" color="var(--accent)" />
-          <span style={{ fontSize: '0.8rem' }}>{product.ratings?.toFixed(1) || '0.0'}</span>
+          <span style={{ fontSize: '0.8rem' }}>{Number.isFinite(ratings) ? ratings.toFixed(1) : '0.0'}</span>
           <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>({product.numReviews || 0})</span>
         </div>
         <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>${price.toFixed(2)}</span>
+            <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>
+              ${Number.isFinite(price) ? price.toFixed(2) : '0.00'}
+            </span>
             {hasDiscount && (
               <span style={{ marginLeft: 6, fontSize: '0.8rem', color: 'var(--text-muted)', textDecoration: 'line-through' }}>
-                ${product.price.toFixed(2)}
+                ${originalPrice.toFixed(2)}
               </span>
             )}
           </div>

@@ -6,7 +6,13 @@ const API = axios.create({
 
 // Attach token to every request
 API.interceptors.request.use((config) => {
-  const user = JSON.parse(localStorage.getItem('user') || 'null');
+  let user = null;
+  try {
+    user = JSON.parse(localStorage.getItem('user') || 'null');
+  } catch {
+    // A corrupted persisted session should not crash every API request.
+    localStorage.removeItem('user');
+  }
   if (user?.token) {
     config.headers.Authorization = `Bearer ${user.token}`;
   }

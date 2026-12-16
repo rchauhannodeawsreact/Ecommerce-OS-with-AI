@@ -1,9 +1,21 @@
 {
   "name": "mern-ecommerce-ai",
   "version": "1.0.0",
+  "engines": {
+    "node": ">=25.0.0 <26.0.0",
+    "npm": ">=11.0.0"
+  },
   "description": "MERN Ecommerce platform with AI product posting, recommendations and chatbot",
   "scripts": {
     "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "clean": "node scripts/clean.js",
+    "stop": "node scripts/stop.js",
+    "stop:5000": "node scripts/stop-port.js 5000",
+    "dev": "node scripts/dev-all.js",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:backend": "node scripts/check-backend.js",
+    "build:frontend": "npm --prefix frontend run build",
+    "deploy": "npm run build",
     "dev:backend": "cd backend && npm run dev",
     "dev:frontend": "cd frontend && npm run dev",
     "seed": "cd backend && npm run seed"

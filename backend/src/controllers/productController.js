@@ -67,7 +67,7 @@ export const createProduct = async (req, res) => {
     let aiGenerated = false;
 
     // AI Enhancement
-    if (useAI && process.env.OPENAI_API_KEY) {
+    if (useAI && (process.env.OPENAI_API_KEY || process.env.AI_DEMO_MODE === 'true')) {
       try {
         if (!description || description.length < 20) {
           finalDescription = await generateProductDescription(name, category, brand);

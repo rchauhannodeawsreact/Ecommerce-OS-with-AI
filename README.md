@@ -34,7 +34,7 @@ A full-stack ecommerce platform built with the **MERN** stack (MongoDB, Express,
 ## Quick Start
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 25.x
 - MongoDB (local or Atlas)
 - OpenAI API key (optional — AI features degrade gracefully without it)
 
@@ -63,7 +63,23 @@ npm install
 npm run dev           # starts on http://localhost:5173
 ```
 
-Open **http://localhost:5173**
+Open **http://localhost:5173**. The local backend runs on port **5000**.
+
+For local demos, set `AI_DEMO_MODE=true` in `backend/.env`. This enables deterministic product descriptions, tags, recommendations, and chat replies without an OpenAI API key. Set it to `false` and provide `OPENAI_API_KEY` to use a real OpenAI-compatible service. For server-side key failover, set `OPENAI_API_KEYS` to a comma-separated list; rate-limit or quota errors automatically try the next key. Never expose these keys to the frontend or commit them to Git.
+
+### Build and deploy
+
+Build the backend syntax checks and frontend production bundle from the repository root:
+
+```bash
+npm run build
+```
+
+The frontend output is generated in `frontend/dist`. The deploy alias runs the same build before deployment tooling or a Wasmer Git deployment:
+
+```bash
+npm run deploy
+```
 
 ---
 

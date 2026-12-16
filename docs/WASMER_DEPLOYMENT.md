@@ -123,7 +123,7 @@ After the frontend has a stable Wasmer URL, set the backend `CLIENT_URL` to that
 ## 7. Release process
 
 1. Deploy the backend and wait for `/api/health` to return 200.
-2. Build the frontend with the production API URL.
+2. From the repository root, run `npm run deploy` to validate the backend and build the frontend.
 3. Deploy the frontend.
 4. Test login, product browsing, product creation, and checkout.
 5. Keep the previous Wasmer app version available for rollback.

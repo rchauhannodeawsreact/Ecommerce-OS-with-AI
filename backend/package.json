@@ -1,6 +1,10 @@
 {
   "name": "mern-ecommerce-ai-backend",
   "version": "1.0.0",
+  "engines": {
+    "node": ">=25.0.0 <26.0.0",
+    "npm": ">=11.0.0"
+  },
   "description": "MERN Ecommerce with AI - Backend",
   "main": "src/server.js",
   "type": "module",

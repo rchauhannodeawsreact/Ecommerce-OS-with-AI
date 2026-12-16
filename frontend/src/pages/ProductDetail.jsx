@@ -38,7 +38,10 @@ export default function ProductDetail() {
   if (loading) return <div className="spinner" />;
   if (!product) return <div className="container" style={{ padding: '3rem', textAlign: 'center' }}>Product not found</div>;
 
-  const price = product.discountPrice || product.price;
+  const price = Number(product.discountPrice ?? product.price);
+  const originalPrice = Number(product.price);
+  const ratings = Number(product.ratings);
+  const hasDiscount = Number.isFinite(Number(product.discountPrice)) && Number(product.discountPrice) < originalPrice;
 
   return (
     <div className="container" style={{ padding: '2rem 1.25rem' }}>
@@ -57,16 +60,18 @@ export default function ProductDetail() {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 16 }}>
             <Star size={16} fill="var(--accent)" color="var(--accent)" />
-            <span>{product.ratings?.toFixed(1) || '0.0'}</span>
+            <span>{Number.isFinite(ratings) ? ratings.toFixed(1) : '0.0'}</span>
             <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>({product.numReviews} reviews)</span>
             {product.aiGeneratedDescription && <span className="badge badge-primary">AI Description</span>}
           </div>
 
           <div style={{ marginBottom: 20 }}>
-            <span style={{ fontSize: '1.75rem', fontWeight: 700 }}>${price.toFixed(2)}</span>
-            {product.discountPrice && (
+            <span style={{ fontSize: '1.75rem', fontWeight: 700 }}>
+              ${Number.isFinite(price) ? price.toFixed(2) : '0.00'}
+            </span>
+            {hasDiscount && (
               <span style={{ marginLeft: 10, textDecoration: 'line-through', color: 'var(--text-muted)' }}>
-                ${product.price.toFixed(2)}
+                ${originalPrice.toFixed(2)}
               </span>
             )}
           </div>

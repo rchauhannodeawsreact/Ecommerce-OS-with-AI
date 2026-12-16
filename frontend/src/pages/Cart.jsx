@@ -92,7 +92,7 @@ export default function Cart() {
               />
               <div style={{ flex: 1 }}>
                 <h3 style={{ fontSize: '0.95rem', marginBottom: 4 }}>{item.name}</h3>
-                <p style={{ fontWeight: 600 }}>${item.price.toFixed(2)}</p>
+                <p style={{ fontWeight: 600 }}>${Number(item.price || 0).toFixed(2)}</p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
                   <button className="btn btn-outline btn-sm" onClick={() => updateQuantity(item._id, item.quantity - 1)}>
                     <Minus size={14} />

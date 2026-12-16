@@ -15,6 +15,11 @@ export const useAuthStore = create(
   )
 );
 
+const safeNumber = (value, fallback = 0) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+};
+
 export const useCartStore = create(
   persist(
     (set, get) => ({
@@ -26,7 +31,7 @@ export const useCartStore = create(
           set({
             items: items.map((i) =>
               i._id === product._id
-                ? { ...i, quantity: Math.min(i.quantity + quantity, product.stock || 99) }
+                ? { ...i, quantity: Math.min(safeNumber(i.quantity) + safeNumber(quantity, 1), safeNumber(product.stock, 99)) }
                 : i
             ),
           });
@@ -39,8 +44,8 @@ export const useCartStore = create(
                 name: product.name,
                 price: product.discountPrice || product.price,
                 image: product.images?.[0]?.url || '',
-                quantity,
-                stock: product.stock,
+                quantity: safeNumber(quantity, 1),
+                stock: safeNumber(product.stock),
                 seller: product.seller?._id || product.seller,
               },
             ],
@@ -55,8 +60,8 @@ export const useCartStore = create(
           ),
         }),
       clearCart: () => set({ items: [] }),
-      totalItems: () => get().items.reduce((acc, i) => acc + i.quantity, 0),
-      totalPrice: () => get().items.reduce((acc, i) => acc + i.price * i.quantity, 0),
+      totalItems: () => get().items.reduce((acc, i) => acc + safeNumber(i.quantity), 0),
+      totalPrice: () => get().items.reduce((acc, i) => acc + safeNumber(i.price) * safeNumber(i.quantity), 0),
     }),
     { name: 'cart' }
   )
