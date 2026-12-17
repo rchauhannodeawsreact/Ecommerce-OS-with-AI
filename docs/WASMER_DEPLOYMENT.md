@@ -1,6 +1,6 @@
-# ShopAI Wasmer Deployment Architecture
+# Meenakshi AI Commerce Wasmer Deployment Architecture
 
-This document describes the production deployment for ShopAI on Wasmer Edge.
+This document describes the production deployment for Meenakshi AI Commerce on Wasmer Edge.
 
 ## Architecture
 
@@ -84,7 +84,7 @@ curl https://shopai-api-<namespace>.wasmer.app/api/health
 Expected response shape:
 
 ```json
-{"status":"ok","message":"MERN Ecommerce AI API is running"}
+{"status":"ok","message":"Meenakshi AI Commerce API is running"}
 ```
 
 ## 4. Seed production demo data (optional)

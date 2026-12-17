@@ -169,11 +169,11 @@ export const chatWithAI = async (messages, productContext = '') => {
   if (demoMode()) {
     const lastMessage = messages[messages.length - 1];
     const question = lastMessage && lastMessage.content ? lastMessage.content : '';
-    return `Demo ShopAI: I can help you browse products, compare options, and place an order. `
+    return `Demo Meenakshi AI Commerce: I can help you browse products, compare options, and place an order. `
       + `${productContext ? `You are viewing ${productContext.split(' - ')[0]}. ` : ''}`
       + `${question ? `You asked: “${question}”` : 'What would you like to shop for?'}`;
   }
-  const systemPrompt = `You are ShopAI, a helpful and friendly shopping assistant for an online store.
+  const systemPrompt = `You are the Meenakshi AI Commerce assistant, a helpful and friendly shopping assistant for an online store.
 You help customers find products, answer questions about shipping, returns, and product details.
 Be concise, helpful, and enthusiastic. If you don't know something specific about inventory, say so politely.
 ${productContext ? `Current product context: ${productContext}` : ''}

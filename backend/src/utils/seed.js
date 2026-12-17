@@ -257,7 +257,12 @@ const seedData = async () => {
 
     process.exit(0);
   } catch (error) {
-    console.error('Seed error:', error);
+    if (error.name === 'MongooseServerSelectionError') {
+      console.error(`Seed error: MongoDB is unavailable at ${process.env.MONGODB_URI}`);
+      console.error('Start MongoDB or set MONGODB_URI to a reachable MongoDB instance, then retry.');
+    } else {
+      console.error('Seed error:', error);
+    }
     process.exit(1);
   }
 };

@@ -35,7 +35,7 @@ export default function Register() {
   return (
     <div className="container" style={{ maxWidth: 440, padding: '3rem 1.25rem' }}>
       <h1 style={{ marginBottom: 8, textAlign: 'center' }}>Create account</h1>
-      <p style={{ color: 'var(--text-muted)', textAlign: 'center', marginBottom: 28 }}>Join ShopAI to buy or sell</p>
+      <p style={{ color: 'var(--text-muted)', textAlign: 'center', marginBottom: 28 }}>Join Meenakshi AI Commerce to buy or sell</p>
 
       <form onSubmit={handleSubmit} className="card" style={{ padding: '1.75rem' }}>
         <div className="form-group">

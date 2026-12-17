@@ -1,4 +1,4 @@
-# ShopAI — MERN Ecommerce with AI
+# Meenakshi AI Commerce — MERN Ecommerce with AI
 
 A full-stack ecommerce platform built with the **MERN** stack (MongoDB, Express, React, Node.js) featuring AI-powered product descriptions, recommendations, and a shopping assistant chatbot.
 
@@ -164,7 +164,7 @@ mern-ecommerce-ai/
 
 2. **Smart Recommendations** — On a product page the frontend requests `/api/ai/recommendations/:id`. The AI picks related items from the catalog (falls back to same-category products if the key is missing).
 
-3. **ShopAI Chatbot** — Floating widget on every page. Sends conversation history + optional product context to `/api/ai/chat`.
+3. **Meenakshi AI Commerce Chatbot** — Floating widget on every page. Sends conversation history + optional product context to `/api/ai/chat`.
 
 ---
 

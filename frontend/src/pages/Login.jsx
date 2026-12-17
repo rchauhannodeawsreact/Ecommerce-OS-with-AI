@@ -29,7 +29,7 @@ export default function Login() {
   return (
     <div className="container" style={{ maxWidth: 420, padding: '3rem 1.25rem' }}>
       <h1 style={{ marginBottom: 8, textAlign: 'center' }}>Welcome back</h1>
-      <p style={{ color: 'var(--text-muted)', textAlign: 'center', marginBottom: 28 }}>Sign in to your ShopAI account</p>
+      <p style={{ color: 'var(--text-muted)', textAlign: 'center', marginBottom: 28 }}>Sign in to your Meenakshi AI Commerce account</p>
 
       <form onSubmit={handleSubmit} className="card" style={{ padding: '1.75rem' }}>
         <div className="form-group">

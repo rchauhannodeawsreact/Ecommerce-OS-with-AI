@@ -9,11 +9,27 @@ import aiRoutes from './routes/aiRoutes.js';
 
 dotenv.config();
 
-connectDB();
+connectDB().catch(() => process.exit(1));
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }));
+const normalizeOrigin = (origin) => origin.trim().replace(/\/$/, '');
+const configuredClientUrls = (process.env.CLIENT_URLS || process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
+const isDevelopmentOrigin = (origin) =>
+  process.env.NODE_ENV !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || configuredClientUrls.includes(normalizeOrigin(origin)) || isDevelopmentOrigin(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
+  credentials: true,
+}));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -27,7 +43,7 @@ app.use('/api/ai', aiRoutes);
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
-    message: 'MERN Ecommerce AI API is running',
+    message: 'Meenakshi AI Commerce API is running',
     timestamp: new Date().toISOString(),
   });
 });

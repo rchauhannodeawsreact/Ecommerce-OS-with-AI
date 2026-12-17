@@ -5,7 +5,7 @@ import API from '../api/axios';
 export default function AIChat({ productId }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([
-    { role: 'assistant', content: 'Hi! I\'m ShopAI ✨ How can I help you find the perfect product today?' },
+    { role: 'assistant', content: 'Hi! I\'m Meenakshi AI Commerce ✨ How can I help you find the perfect product today?' },
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -44,7 +44,7 @@ export default function AIChat({ productId }) {
 
   return (
     <>
-      <button className="ai-chat-toggle" onClick={() => setOpen(!open)} title="Chat with ShopAI">
+      <button className="ai-chat-toggle" onClick={() => setOpen(!open)} title="Chat with Meenakshi AI Commerce">
         {open ? <X size={24} /> : <MessageCircle size={24} />}
       </button>
 
@@ -60,7 +60,7 @@ export default function AIChat({ productId }) {
             }}
           >
             <Sparkles size={18} />
-            <strong>ShopAI Assistant</strong>
+            <strong>Meenakshi AI Commerce Assistant</strong>
           </div>
 
           <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', display: 'flex', flexDirection: 'column', gap: 12 }}>
