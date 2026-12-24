@@ -10,7 +10,9 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
+    "predev": "node scripts/ensure-mongo.js",
     "dev": "nodemon src/server.js",
+    "preseed": "node scripts/ensure-mongo.js",
     "seed": "node src/utils/seed.js"
   },
   "dependencies": {
