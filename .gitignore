@@ -1,5 +1,15 @@
 .dev-pids.json
 .vercel
+
+# Environment files (keep *.example templates tracked)
 .env.production
+.env*.local
+backend/.env
 backend/.env.production
+
+# Local MongoDB data directories
+backend/data/
 backend/data-prod/
+
+# Dependencies
+node_modules/
