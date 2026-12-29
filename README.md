@@ -34,7 +34,7 @@ A full-stack ecommerce platform built with the **MERN** stack (MongoDB, Express,
 ## Quick Start
 
 ### Prerequisites
-- Node.js 25.x
+- Node.js 24.x (LTS, used for Vercel deployments) or 25.x
 - MongoDB (local or Atlas)
 - OpenAI API key (optional — AI features degrade gracefully without it)
 
@@ -80,6 +80,10 @@ The frontend output is generated in `frontend/dist`. The deploy alias runs the s
 ```bash
 npm run deploy
 ```
+
+#### Vercel Deployment & CI/CD Pipeline
+
+This repository includes a unified Vercel deployment setup (`vercel.json`, `api/index.mjs`) and a GitHub Actions pipeline (`.github/workflows/vercel-deploy.yml`) that verifies builds and deploys previews on pull requests and production on pushes to `main`. See [docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md) for setup and required secrets.
 
 ---
 

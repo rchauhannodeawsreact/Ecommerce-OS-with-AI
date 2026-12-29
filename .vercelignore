@@ -1,0 +1,9 @@
+.git
+.github
+.dev-pids.json
+.agents
+.aws
+.codex
+docs
+backend/data
+backend/.env

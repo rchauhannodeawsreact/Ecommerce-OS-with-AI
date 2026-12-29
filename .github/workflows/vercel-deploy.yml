@@ -1,0 +1,173 @@
+name: Vercel Deploy Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target Vercel environment
+        required: true
+        default: production
+        type: choice
+        options:
+          - production
+          - preview
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  verify:
+    name: Verify Build & Serverless Entrypoint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend and frontend dependencies
+        run: npm ci --prefix backend && npm ci --prefix frontend
+
+      - name: Validate vercel.json
+        run: node -e "JSON.parse(require('fs').readFileSync('vercel.json', 'utf8'));"
+
+      - name: Run backend checks and frontend build
+        run: npm run build
+
+      - name: Smoke test Vercel serverless entrypoint
+        run: node --input-type=module -e "import app from './api/index.mjs'; if (typeof app !== 'function') throw new Error('Expected Express app default export'); console.log('Vercel API entrypoint loaded successfully.');"
+
+  deploy:
+    name: Deploy to Vercel
+    needs: verify
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+    steps:
+      - name: Validate required Vercel secrets
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          missing=""
+          [ -z "$VERCEL_TOKEN" ] && missing="$missing VERCEL_TOKEN"
+          [ -z "$VERCEL_ORG_ID" ] && missing="$missing VERCEL_ORG_ID"
+          [ -z "$VERCEL_PROJECT_ID" ] && missing="$missing VERCEL_PROJECT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required GitHub Actions secrets:$missing. See docs/VERCEL_DEPLOYMENT.md for setup instructions."
+            exit 1
+          fi
+
+      - name: Determine target environment
+        id: target
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_NAME: ${{ github.ref }}
+          DISPATCH_ENV: ${{ inputs.environment }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$DISPATCH_ENV" = "production" ]; then
+              echo "vercel_env=production" >> "$GITHUB_OUTPUT"
+              echo "is_prod=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "vercel_env=preview" >> "$GITHUB_OUTPUT"
+              echo "is_prod=false" >> "$GITHUB_OUTPUT"
+            fi
+          elif [ "$EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" = "refs/heads/main" ]; then
+            echo "vercel_env=production" >> "$GITHUB_OUTPUT"
+            echo "is_prod=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "vercel_env=preview" >> "$GITHUB_OUTPUT"
+            echo "is_prod=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel project configuration and environment
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ENV: ${{ steps.target.outputs.vercel_env }}
+        run: vercel pull --yes --environment="$VERCEL_ENV" --token="$VERCEL_TOKEN"
+
+      - name: Build prebuilt Vercel artifacts
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          IS_PROD: ${{ steps.target.outputs.is_prod }}
+        run: |
+          if [ "$IS_PROD" = "true" ]; then
+            vercel build --prod --token="$VERCEL_TOKEN"
+          else
+            vercel build --token="$VERCEL_TOKEN"
+          fi
+
+      - name: Deploy prebuilt artifacts to Vercel
+        id: vercel_deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          IS_PROD: ${{ steps.target.outputs.is_prod }}
+        run: |
+          if [ "$IS_PROD" = "true" ]; then
+            raw_url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          else
+            raw_url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          fi
+          deploy_url=$(printf '%s\n' "$raw_url" | tail -n 1 | tr -d '[:space:]')
+          if [ -z "$deploy_url" ]; then
+            echo "::error::Vercel deploy did not return a deployment URL."
+            exit 1
+          fi
+          echo "url=$deploy_url" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Vercel Deployment (${{ steps.target.outputs.vercel_env }})"
+            echo "- URL: $deploy_url"
+            echo "- Health: ${deploy_url}/api/health"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify deployed endpoints
+        env:
+          DEPLOY_URL: ${{ steps.vercel_deploy.outputs.url }}
+          IS_PROD: ${{ steps.target.outputs.is_prod }}
+        run: |
+          if [ "$IS_PROD" = "true" ]; then
+            curl -fsS --retry 3 --retry-delay 2 "${DEPLOY_URL}/" >/dev/null
+            curl -fsS --retry 3 --retry-delay 2 "${DEPLOY_URL}/api/health"
+          else
+            status=$(curl -sS -o /dev/null -w '%{http_code}' "${DEPLOY_URL}/api/health" || true)
+            if [ "$status" = "200" ]; then
+              echo "Preview /api/health returned 200 OK."
+            elif [ "$status" = "401" ] || [ "$status" = "403" ]; then
+              echo "::notice::Preview deployment responded with HTTP $status (Vercel Deployment Protection may be enabled)."
+            else
+              echo "::error::Preview /api/health returned unexpected status $status."
+              exit 1
+            fi
+          fi
