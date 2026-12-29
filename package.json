@@ -18,7 +18,14 @@
     "deploy": "npm run build",
     "dev:backend": "cd backend && npm run dev",
     "dev:frontend": "cd frontend && npm run dev",
-    "seed": "cd backend && npm run seed"
+    "seed": "cd backend && npm run seed",
+    "mongo:prod:start": "node scripts/mongo-prod.js start",
+    "mongo:prod:stop": "node scripts/mongo-prod.js stop",
+    "mongo:prod:init-user": "node scripts/mongo-prod.js init-user",
+    "mongo:prod:sync": "node scripts/mongo-prod.js sync-local",
+    "mongo:atlas:migrate": "node scripts/mongo-prod.js sync-local --atlas",
+    "mongo:prod:tunnel": "node scripts/mongo-prod.js tunnel",
+    "vercel:env:sync": "node scripts/mongo-prod.js sync-vercel"
   },
   "keywords": ["mern", "ecommerce", "ai", "openai", "react", "nodejs"]
 }

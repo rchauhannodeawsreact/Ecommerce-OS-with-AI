@@ -26,7 +26,10 @@ In production, [`frontend/src/api/axios.js`](../frontend/src/api/axios.js) defau
 
 - [`vercel.json`](../vercel.json): Configures Node/Vite install and build commands, `frontend/dist` output, `api/index.mjs` function bundle exclusions, `/api/*` routing, and SPA rewrites.
 - [`api/index.mjs`](../api/index.mjs): Vercel Serverless Function entrypoint exporting the Express app.
-- [`.vercelignore`](../.vercelignore): Excludes local `backend/data`, `backend/.env`, `docs`, and repository metadata from Vercel uploads.
+- [`backend/.env.production.vercel.example`](../backend/.env.production.vercel.example): Separate production environment configuration template (copy to gitignored `backend/.env.production`; never overwrites dev `backend/.env`).
+- [`backend/config/mongod.production.conf`](../backend/config/mongod.production.conf): Separate auth-enabled production `mongod` config on port `27018` (`backend/data-prod`), isolated from local dev `27017` (`backend/data`).
+- [`scripts/mongo-prod.js`](../scripts/mongo-prod.js): Manages the separate production MongoDB instance, local-to-Atlas migration, SSH/ngrok tunneling, and syncing `backend/.env.production` to Vercel.
+- [`.vercelignore`](../.vercelignore): Excludes local `backend/data`, `backend/data-prod`, `backend/.env*`, `backend/config`, `docs`, and repository metadata from Vercel uploads.
 - [`.github/workflows/vercel-deploy.yml`](../.github/workflows/vercel-deploy.yml): GitHub Actions pipeline using `vercel pull`, `vercel build`, and `vercel deploy --prebuilt`.
 
 ## 1. Create and Link the Vercel Project
@@ -63,6 +66,34 @@ In the **Vercel Dashboard → Project → Settings → Environment Variables** (
 | `CLIENT_URL` / `CLIENT_URLS` | No | Only needed if an external frontend origin calls the API |
 
 > Do not rely on local `backend/data` or `backend/.env` in Vercel; serverless functions are stateless and ephemeral.
+
+### Using a Separate Production Config File (`backend/.env.production`)
+
+To keep local dev (`backend/.env` + `127.0.0.1:27017`) separate from production:
+
+```bash
+cp backend/.env.production.vercel.example backend/.env.production
+# Fill in MONGODB_URI, JWT_SECRET, etc. in backend/.env.production (gitignored)
+```
+
+1. **Recommended (MongoDB Atlas):** set your Atlas SRV URI as `MONGODB_URI` in `backend/.env.production`, then migrate your local dev data and sync env vars to Vercel:
+   ```bash
+   npm run mongo:atlas:migrate
+   npm run vercel:env:sync -- --dry-run
+   npm run vercel:env:sync
+   npx vercel --prod
+   ```
+2. **Optional (Separate auth-enabled local production `mongod` + tunnel on `127.0.0.1:27018`):**
+   ```bash
+   # 1. Set PROD_MONGO_USER, PROD_MONGO_PASS, and tunnel vars in backend/.env.production
+   npm run mongo:prod:start
+   npm run mongo:prod:init-user
+   npm run mongo:prod:sync
+   npm run mongo:prod:tunnel
+   ```
+   Then set `MONGODB_URI` in `backend/.env.production` to your tunneled endpoint (`mongodb://<dbuser>:<dbpass>@<tunnel-host>:<tunnel-port>/mern-ecommerce-ai?authSource=admin`), run `npm run vercel:env:sync`, and redeploy.
+
+When running the backend directly outside Vercel with `NODE_ENV=production`, [`backend/src/config/env.js`](../backend/src/config/env.js) automatically loads `backend/.env.production` instead of `backend/.env`.
 
 ## 3. Configure GitHub Actions Secrets
 

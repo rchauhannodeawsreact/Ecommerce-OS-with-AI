@@ -1,2 +1,5 @@
 .dev-pids.json
 .vercel
+.env.production
+backend/.env.production
+backend/data-prod/

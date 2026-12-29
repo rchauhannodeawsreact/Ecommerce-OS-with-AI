@@ -6,4 +6,7 @@
 .codex
 docs
 backend/data
+backend/data-prod
+backend/config
 backend/.env
+backend/.env.production

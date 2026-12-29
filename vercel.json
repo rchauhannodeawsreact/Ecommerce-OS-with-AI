@@ -6,7 +6,7 @@
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/index.mjs": {
-      "excludeFiles": "{backend/data/**,backend/.env,frontend/**,docs/**}"
+      "excludeFiles": "{backend/data/**,backend/data-prod/**,backend/config/**,backend/.env,backend/.env.production,frontend/**,docs/**}"
     }
   },
   "rewrites": [
