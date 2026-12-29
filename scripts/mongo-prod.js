@@ -164,28 +164,39 @@ const initProdUser = async () => {
     throw new Error('Set PROD_MONGO_USER and PROD_MONGO_PASS in backend/.env.production (or environment) before creating the user.');
   }
 
-  // Try localhost exception first (fresh DB), then authenticated update if user already exists.
+  // Localhost exception allows creating an admin-scoped user first; authenticate before granting app-DB roles.
   const evalScript = `
     const user = process.env.PROD_MONGO_USER;
     const pwd = process.env.PROD_MONGO_PASS;
     const adminDb = db.getSiblingDB('admin');
+    const appRoles = [
+      { role: 'readWrite', db: '${DB_NAME}' },
+      { role: 'dbAdmin', db: '${DB_NAME}' },
+    ];
+    let created = false;
     try {
       adminDb.createUser({
         user,
         pwd,
-        roles: [
-          { role: 'readWrite', db: '${DB_NAME}' },
-          { role: 'dbAdmin', db: '${DB_NAME}' },
-          { role: 'userAdminAnyDatabase', db: 'admin' },
-          { role: 'readWriteAnyDatabase', db: 'admin' },
-        ],
+        roles: [{ role: 'userAdminAnyDatabase', db: 'admin' }],
       });
-      print('Created production MongoDB user: ' + user);
+      created = true;
     } catch (err) {
-      if (!adminDb.auth(user, pwd)) {
+      if (err && err.codeName !== 'Location51003' && err.codeName !== 'Unauthorized') {
         throw err;
       }
-      adminDb.updateUser(user, { pwd });
+    }
+    if (!adminDb.auth(user, pwd)) {
+      throw new Error('Failed to authenticate as ' + user + ' after createUser/lookup.');
+    }
+    if (created) {
+      adminDb.grantRolesToUser(user, appRoles);
+      print('Created production MongoDB user: ' + user);
+    } else {
+      adminDb.updateUser(user, {
+        pwd,
+        roles: [{ role: 'userAdminAnyDatabase', db: 'admin' }, ...appRoles],
+      });
       print('Updated existing production MongoDB user: ' + user);
     }
   `;
